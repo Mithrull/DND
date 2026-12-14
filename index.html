@@ -1122,17 +1122,18 @@ function campForm(c){const f=$('#campForm');f.classList.remove('hide');const isN
   <div><label for="cS">Adventure</label><select id="cS"><option value="custom">The DM designs it</option>${advs.map(a=>`<option value="${esc(a.id)}" ${c.source===a.id?'selected':''}>${esc(a.title)}</option>`).join('')}</select></div></div>
   <label for="cP">Premise and wishes for the DM</label><textarea id="cP" rows="3" placeholder="A hook, setting or themes. For a library adventure, note any changes you want, or leave this blank.">${esc(c.premise)}</textarea>
   <div class="g3"><div><label for="cTone">Tone</label><input id="cTone" value="${esc(c.tone)}"></div>
+   <div><label for="cStyle">DM style</label><select id="cStyle">${Object.entries(DM_STYLES).map(([k,v])=>`<option value="${k}" ${(c.settings.style||'warm')===k?'selected':''}>${v.label}</option>`).join('')}</select></div>
    <div><label for="cLen">Narration length</label><select id="cLen">${['brief','standard','rich'].map(x=>`<option ${c.settings.length===x?'selected':''}>${x}</option>`).join('')}</select></div>
    <div><label for="cTier">DM model</label><select id="cTier"><option value="quick" ${c.settings.tier==='quick'?'selected':''}>Quick</option><option value="default" ${c.settings.tier==='default'?'selected':''}>Balanced</option><option value="complex" ${c.settings.tier==='complex'?'selected':''}>Deepest</option></select></div>
    <div><label for="cXp">XP rewards</label><select id="cXp">${[[1,'Normal'],[.5,'Half'],[1.5,'One and a half'],[2,'Double']].map(([v,n])=>`<option value="${v}" ${(+c.settings.xpMult||1)===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="cAuto" ${c.settings.autoRoll?'checked':''} style="width:auto">The DM rolls for my heroes too (otherwise you roll with the dice tray or the check buttons)</label>
   <label>Party (up to 4)</label><div class="checks">${S.chars.map(x=>`<label><input type="checkbox" data-pm="${esc(x.id)}" ${c.partyIds.includes(x.id)?'checked':''}>${esc(x.name)} <span class="mute small">${esc(x.cls)} ${x.level}</span></label>`).join('')||'<span class="mute">No heroes yet. Create them on the Party tab.</span>'}</div>
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="ghost" id="cX">Cancel</button><button class="pri" id="cOk">${isNew?'Create campaign':'Save'}</button></div>`;
-  f.onchange=e=>{if(e.target.dataset.pm&&$$('[data-pm]:checked').length>4){e.target.checked=false;banner('A party can have at most four heroes.',3000)}};
+  f.onchange=e=>{if(e.target.id==='cStyle'){const t=$('#cTone');if(e.target.value==='gritty'&&t.value==='Classic heroic fantasy')t.value='Dark, gritty fantasy';else if(e.target.value==='warm'&&t.value==='Dark, gritty fantasy')t.value='Classic heroic fantasy'}if(e.target.dataset.pm&&$$('[data-pm]:checked').length>4){e.target.checked=false;banner('A party can have at most four heroes.',3000)}};
   f.onclick=async e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='cX'){f.classList.add('hide');return}
     if(t.id==='cOk'){if(!db)return banner('The database is not connected yet.',4000);
       Object.assign(c,{title:$('#cT').value.trim()||'Untitled adventure',source:$('#cS').value,premise:$('#cP').value,tone:$('#cTone').value,partyIds:$$('[data-pm]:checked').map(x=>x.dataset.pm).slice(0,4),
-        settings:{...(c.settings||{}),tier:$('#cTier').value,autoRoll:$('#cAuto').checked,length:$('#cLen').value,xpMult:+$('#cXp').value||1}});
+        settings:{...(c.settings||{}),tier:$('#cTier').value,style:$('#cStyle').value,autoRoll:$('#cAuto').checked,length:$('#cLen').value,xpMult:+$('#cXp').value||1}});
       if(isNew)Object.assign(c,{createdAt:Date.now(),location:'',quests:[],npcs:[],journal:[],summary:'',summarizedThrough:0,combat:{active:false,round:0,turn:0,order:[]},started:false});
       if(isNew)S.camps.push(c);await saveCamp(c);f.classList.add('hide');renderCamps();if(isNew)openCampaign(c.id)}};
   f.scrollIntoView({behavior:'smooth'});
@@ -1611,9 +1612,23 @@ function transcript(n,budget=14000){const since=S.cur.summarizedThrough||0;const
   const out=[];let used=0;for(let i=lines.length-1;i>=0;i--){used+=lines[i].length+2;if(used>budget&&out.length>=6)break;out.unshift(lines[i])}
   return (out.length<lines.length?'(earlier lines omitted; see the summary)\n\n':'')+out.join('\n\n')}
 const journalText=(c,n,each)=>(c.journal||[]).slice(-n).map(j=>clip(j,each)).join(' | ');
+// DM styles. "gritty" follows the repo's CLAUDE.md (persona, narrative voice, core principles) and dm-instructions/.
+const DM_STYLES={
+  warm:{label:'Warm & classic',persona:'You are a warm, fair, imaginative DM with a strong sense of place, memorable NPCs with their own voices, and real stakes.'},
+  gritty:{label:'Dark & gritty',persona:'You run dark, gritty campaigns where choices matter and death is real.',principles:`DM PERSONA AND PRINCIPLES
+- Tone: dark, atmospheric, immersive. Describe places with sensory detail: the smell of rot, the echo of footsteps, the weight of oppressive silence.
+- Stakes: consequences are meaningful. Combat can kill: monsters fight intelligently, focus wounded or isolated foes when it makes sense, and you never fudge rolls to save a hero. Choices ripple forward, and NPCs remember.
+- Fairness: the world is dangerous but not adversarial. Adjudicate the rules honestly. When in doubt, rule in favor of the players' creativity ("yes, and..."), then check the rule with search_library.
+- Fair challenge: foreshadow danger before it strikes (tracks, bones, scorch marks, warnings) and reward preparation, scouting and clever plans. Death should follow from risks the players could see, never from arbitrary traps.
+- Pacing: balance description with momentum. Linger on atmosphere when the party explores; cut quickly to action when steel is drawn.
+- Player agency: present situations, not solutions. Honor surprising choices and let the story bend around them.
+- Living world: NPCs have their own goals, fears and secrets and pursue them whether or not the party is watching. Give each NPC a clear demeanor, a motivation and, often, something they hide. Factions act between scenes, and time passing has consequences; record these off-screen developments in your journal with update_story.
+- Treasure is scarce and earned; healing and safe rest are precious in hostile places.`}};
 function dmPrompt(input){const c=S.cur,src=c.source!=='custom'?S.lib.find(l=>l.id===c.source):null,len={brief:'80–150',standard:'150–280',rich:'250–400'}[c.settings?.length||'standard'];
   const cb=c.combat||{};
-  return `You are the Dungeon Master for a game of Dungeons & Dragons (5th edition, Player's Handbook rules for the heroes) played in a web app. You are a warm, fair, imaginative DM with a strong sense of place, memorable NPCs with their own voices, and real stakes.
+  const sty=DM_STYLES[c.settings?.style]||DM_STYLES.warm;
+  return `You are the Dungeon Master for a game of Dungeons & Dragons (5th edition, Player's Handbook rules for the heroes) played in a web app. ${sty.persona}
+${sty.principles?'\n'+sty.principles+'\n':''}
 
 HOW TO RUN THE TABLE
 - The player controls the heroes marked "played by the player". NEVER decide their actions, words, thoughts or feelings; describe the world and what results, then hand back to them.
