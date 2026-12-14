@@ -61,6 +61,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <div id="banner" class="hide" role="status"></div>
 <div class="modal hide" id="imgModal" role="dialog" aria-modal="true" aria-label="Map image"><div class="box imgbox"><button class="x" id="imClose" aria-label="Close">×</button><p class="small" id="imTitle" style="margin:0 50px 8px 4px;color:#e9e2cf"></p><img id="imImg" alt=""></div></div>
 <div class="modal hide" id="recapModal" role="dialog" aria-modal="true" aria-labelledby="rcTitle"><div class="box lvbox"><button class="x ghost" id="rcClose" aria-label="Close">×</button><h3 id="rcTitle" style="margin:0 44px 10px 0;font-size:24px">The story so far</h3><div class="recap" id="recap"></div></div></div>
+<div class="modal hide" id="loreModal" role="dialog" aria-modal="true" aria-labelledby="loTitle"><div class="box lvbox"><button class="x ghost" id="loClose" aria-label="Close">×</button><div id="loBody"></div></div></div>
 <div class="modal hide" id="restModal" role="dialog" aria-modal="true" aria-labelledby="rsTitle"><div class="box lvbox"><button class="x ghost" id="rsClose" aria-label="Close">×</button><div id="rsBody"></div></div></div>
 <div class="modal hide" id="lvlModal" role="dialog" aria-modal="true" aria-labelledby="luTitle"><div class="box lvbox"><button class="x ghost" id="luClose" aria-label="Close">×</button><div id="luBody"></div></div></div>
 <div class="spellpop hide" id="spellPop" role="dialog" aria-label="Spell details"></div>
@@ -201,6 +202,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(5,12,9,.55);display:grid;place-items:center;padding:16px}
 .modal .box{position:relative;width:min(760px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .lvbox{width:min(780px,100%)!important}
+.lorech{border-top:1px solid var(--line);padding:10px 0}.lorech>summary{cursor:pointer;font-size:16px}.lorech .recap{margin-top:8px}.lorepty{margin:4px 0 8px}.lorepty>summary{cursor:pointer;color:var(--mute)}.lorepty h4{margin-top:.6em}
 .lvsum{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0 14px;font-size:15px}
 .lvsum ul{margin:6px 0 0;padding-left:20px}.lvsum li{margin:3px 0}
 .lvch{border-top:1px solid var(--line);padding:12px 0}.lvch h4{margin:0 0 4px;font-size:16px}
@@ -213,7 +215,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     <div class="panel" id="restPanel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Rests</h3></div>
       <div class="row" style="margin-top:8px"><button id="sr" class="tipbtn" data-tip="At least 1 hour of light activity. Spend hit dice to heal, and recharge short-rest abilities such as Second Wind, Action Surge and Channel Divinity." aria-describedby="srTip">Short rest</button><button id="lr" class="tipbtn tipright" data-tip="At least 8 hours, 6 of them asleep, once a day. Restores all hit points, spell slots and abilities, returns half your spent hit dice and eases exhaustion." aria-describedby="lrTip">Long rest</button></div>
       <span id="srTip" class="hide">At least 1 hour of light activity. Spend hit dice to heal, and recharge short-rest abilities.</span><span id="lrTip" class="hide">At least 8 hours, once a day. Restores hit points, spell slots and abilities, and half your spent hit dice.</span></div>
-    <div class="panel" id="questPanel"><div class="row qhead" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Quests &amp; notes</h3><button class="ctl pnopen" id="pnOpen" aria-haspopup="dialog" aria-expanded="false" title="My notes">+<span id="pnCount"></span></button></div><ul class="quest" id="quests"></ul><div id="pnPop" class="pnpop hide" role="dialog" aria-label="My notes"><button class="x" id="pnClose" aria-label="Close notes">×</button><div id="pnotes" class="pnotes"></div></div><button class="sheetlink" id="recapBtn" style="margin-top:10px;font-size:14px">Story so far</button></div>
+    <div class="panel" id="questPanel"><div class="row qhead" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Quests &amp; notes</h3><button class="ctl pnopen" id="pnOpen" aria-haspopup="dialog" aria-expanded="false" title="My notes">+<span id="pnCount"></span></button></div><ul class="quest" id="quests"></ul><div id="pnPop" class="pnpop hide" role="dialog" aria-label="My notes"><button class="x" id="pnClose" aria-label="Close notes">×</button><div id="pnotes" class="pnotes"></div></div><div class="row lorerow" style="margin-top:10px;gap:14px"><button class="sheetlink" id="recapBtn" style="font-size:14px">Story so far</button><button class="sheetlink" id="loreBtn" style="font-size:14px" title="The campaign's Lore: one chapter per session">Lore</button><button class="sheetlink" id="endSess" style="font-size:14px;margin-left:auto" title="Have the DM write up this session for the Lore">End session</button></div></div>
   <aside class="mappane" id="mapPane" aria-label="Map">
     <div class="maphead"><select id="mapSel" aria-label="Choose a map"></select><span class="mapscale" id="mapScale"></span><span class="mapscale" id="mapStatus" aria-live="polite"></span>
       <button id="mzOut" aria-label="Zoom out">−</button><button id="mzIn" aria-label="Zoom in">+</button><button id="mzFit">Fit</button><button id="mapUpd" title="Ask the mapkeeper to check the latest narration">Update map</button><button id="mapHide" title="Hide the map">Hide</button></div>
@@ -310,6 +312,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Campaigns</h2><button class="pri" id="newCamp">New campaign</button></div>
   <section id="campForm" class="panel hide" style="margin-bottom:18px"></section>
   <div class="camps" id="camps"></div>
+  <section class="panel" id="savePanel" style="margin-top:18px"><h3 style="margin:0 0 4px">Save file</h3>
+    <p class="small mute" style="margin:0 0 10px">Download your heroes and campaigns (with their logs, maps, quests, journal and Lore) as one file, to keep as a backup or load into another copy or a new version of the app. Library books are not included: upload them again in the other copy. Importing never overwrites a hero or campaign that is newer in this copy.</p>
+    <div class="row"><button id="saveExp">Export save file</button><label class="ctl" for="saveImp" style="margin:0;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;font-size:16px;color:var(--ink);background:var(--card2)">Import save file</label><input type="file" id="saveImp" accept=".json,application/json" class="hide"></div>
+    <p class="small" id="saveMsg" aria-live="polite" style="margin:8px 0 0"></p></section>
 </div></main>
 
 <!-- ============ LIBRARY ============ -->
@@ -1112,7 +1118,7 @@ $('#camps').addEventListener('click',async e=>{const t=e.target.closest('button'
   if(t.dataset.edit)campForm(S.camps.find(c=>c.id===t.dataset.edit));
   if(t.dataset.del){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Click again to delete';return}
     const id=t.dataset.del;S.camps=S.camps.filter(c=>c.id!==id);if(S.cur?.id===id)S.cur=null;await del('campaigns/'+id);
-    getAll(`campaigns/${id}/log`).then(async l=>{for(const x of l)await del(`campaigns/${id}/log/${x.id}`)}).catch(()=>{});renderCamps()}
+    getAll(`campaigns/${id}/log`).then(async l=>{for(const x of l)await del(`campaigns/${id}/log/${x.id}`)}).catch(()=>{});getAll(`campaigns/${id}/lore`).then(async l=>{for(const x of l)await del(`campaigns/${id}/lore/${x.id}`)}).catch(()=>{});renderCamps()}
 });
 function campForm(c){const f=$('#campForm');f.classList.remove('hide');const isNew=!c;
   c=c||{id:uid(),title:'',source:'custom',premise:'',tone:'Classic heroic fantasy',partyIds:S.chars.slice(0,4).map(x=>x.id),settings:{tier:'default',autoRoll:false,length:'standard'}};
@@ -1140,13 +1146,14 @@ function campForm(c){const f=$('#campForm');f.classList.remove('hide');const isN
 let campUnsub=null;
 function watchCampaign(c){try{campUnsub?.()}catch(e){}campUnsub=null;
   try{campUnsub=db.doc('campaigns/'+c.id).onSnapshot(snap=>{if(!snap.exists||S.cur!==c)return;const d=snap.data();if((d.updatedAt||0)>(c.updatedAt||0)){const fresh=JSON.parse(JSON.stringify(d));for(const k of Object.keys(c))if(!(k in fresh))delete c[k];Object.assign(c,fresh);renderPlay()}},()=>{})}catch(e){}}
-async function openCampaign(id){const c=S.camps.find(x=>x.id===id);if(!c)return;S.cur=c;S.log=[];S.speaker=null;mapSel=null;mapPick=null;MV=null;
+async function openCampaign(id){const c=S.camps.find(x=>x.id===id);if(!c)return;S.cur=c;S.log=[];S.lore=[];S.speaker=null;mapSel=null;mapPick=null;MV=null;
   try{const snap=await withTimeout(db.doc('campaigns/'+id).get(),8000);if(snap.exists){const fresh=JSON.parse(JSON.stringify(snap.data()));for(const k of Object.keys(c))if(!(k in fresh))delete c[k];Object.assign(c,fresh)}}catch(e){}
   watchCampaign(c);
   try{localStorage.setItem('dmt-cur',id)}catch(e){}
   location.hash='#play';renderPlay();$('#log').innerHTML='<div class="m-sys">Opening the campaign…</div>';
-  try{S.log=await withTimeout(loadLog(id),12000)}catch(e){S.log=[];banner('Could not load this campaign\'s log: '+esc(e.message),6000)}
+  try{S.log=(await withTimeout(loadLog(id),12000)).filter(e=>e.ts>=(c.sessionFrom||0))}catch(e){S.log=[];banner('Could not load this campaign\'s log: '+esc(e.message),6000)}
   renderLog();
+  renderLoreBtn();loadLore(id).then(l=>{if(S.cur===c){S.lore=l;renderLoreBtn()}});
 }
 
 /* ================= PLAY ================= */
@@ -1479,7 +1486,7 @@ $('#fxPanel').addEventListener('click',async e=>{const b=e.target.closest('butto
 
 /* story so far window */
 function drawRecap(){const c=S.cur;const t=(c&&c.summary)||'';
-  if(!t){$('#recap').innerHTML='<p class="mute">The tale has only just begun. A summary is written here as the story grows, so the DM remembers the early chapters.</p>';return}
+  if(!t){$('#recap').innerHTML=S.lore.length?'<p class="mute">Nothing to sum up yet. During a long session a summary of its earlier part appears here; earlier sessions are in the Lore.</p>':'<p class="mute">The tale has only just begun. A summary is written here as the story grows, so the DM remembers the early chapters.</p>';return}
   const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',inList=false;
   for(const raw of lines){const l=raw.trim();if(/^[-*•]\s+/.test(l)){if(!inList){h+='<ul>';inList=true}h+='<li>'+l.replace(/^[-*•]\s+/,'')+'</li>';continue}
     if(inList){h+='</ul>';inList=false}if(!l)continue;
@@ -1489,6 +1496,165 @@ $('#recapBtn').addEventListener('click',()=>{drawRecap();$('#recapModal').classL
 const closeRecap=()=>$('#recapModal').classList.add('hide');
 $('#rcClose').addEventListener('click',closeRecap);$('#recapModal').addEventListener('click',e=>{if(e.target.id==='recapModal')closeRecap()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#recapModal').classList.contains('hide'))closeRecap()});
+/* ================= LORE: one chapter per session. The DM drafts it, the player edits it, the DM reads it in later sessions ================= */
+S.lore=[];let LO={mode:'list'},dl=null;
+async function loadLore(cid){try{const l=await withTimeout(getAll(`campaigns/${cid}/lore`),8000);return l.sort((a,b)=>((+a.n||0)-(+b.n||0))||((a.createdAt||0)-(b.createdAt||0)))}catch(e){return[]}}
+/* chapters keep their own headings at ### so that ## always starts a chapter in the exported file */
+const loreFix=t=>String(t||'').replace(/\r/g,'').replace(/^#{1,2}(?=\s)/gm,'###').trim();
+const loreNext=()=>S.lore.reduce((m,x)=>Math.max(m,+x.n||0),0)+1;
+const loreHead=x=>`Session ${x.n}${x.title?': '+x.title:''}`;
+const sessionEvents=c=>S.log.filter(e=>e.ts>(c.sessionFrom||0)&&e.kind!=='system');
+/* a snapshot of each hero, taken from the sheets when a chapter is saved: a record, never read back as the current state */
+function partySnap(){return party().map(c=>{const d=derive(c),R=c.relNotes||{};
+  const sp=d.cast?d.cast.blocks.map(b=>`${b.cls}: cantrips ${b.cantrips.join(', ')||'none'}; ${b.prep==='book'?`spellbook ${b.known.join(', ')||'none'}; prepared ${b.prepared.join(', ')||'none'}`:b.prep==='prepared'?`prepared ${[...b.always,...b.prepared].join(', ')||'none'}`:`known ${b.known.join(', ')||'none'}`}`).join(' | ')+(d.cast.innate.length?' | other: '+d.cast.innate.map(x=>x.name).join(', '):''):'';
+  const rel=party().filter(o=>o.id!==c.id&&R[o.id]).map(o=>`${o.name}: ${R[o.id]}`);
+  return[`#### ${c.name}${c.controller==='dm'?' (played by the DM)':''}`,
+    `- ${c.subrace&&c.subrace!==c.race?c.subrace:c.race} ${clsLabel(c)}${(c.classes||[]).length>1?`, level ${c.level}`:''}, ${c.background}. HP ${c.hp??d.maxHp}/${d.maxHp}, AC ${d.ac}. XP ${c.xp||0}.`,
+    `- Skills: ${(c.skills||[]).map(x=>x+' '+sg(d.sk[x])+((c.expertise||[]).includes(x)?' (expertise)':'')).join(', ')||'none'}`,
+    sp&&`- Spells: ${sp}${c.extraSpells?'; also '+c.extraSpells:''}`,
+    `- Equipment: ${(c.equipment||[]).join(', ')||'none'}; ${c.gold||0} gp`,
+    d.magic.length&&`- Magic items: ${d.magic.map(({line,item})=>line+(item.attune?(d.attuned.includes(line)?' (attuned)':' (not attuned)'):'')).join(', ')}`,
+    ((c.conditions||[]).length||c.exhaustion)&&`- Conditions: ${[...(c.conditions||[]),c.exhaustion?'exhaustion '+c.exhaustion:''].filter(Boolean).join(', ')}`,
+    rel.length&&`- Relationships: ${rel.join(' | ')}`].filter(Boolean).join('\n')}).join('\n\n')}
+const SNAP_H="### The party at session's end";
+function loreFile(c){return `# ${c.title}: Lore\n\n_Exported from The DM's Table on ${new Date().toLocaleDateString()}. One chapter per session._\n\n`+S.lore.map(x=>`## ${loreHead(x)}\n\n${loreFix(x.text)}\n${x.party?`\n${SNAP_H}\n\n${x.party}\n`:''}`).join('\n')}
+function mdLite(t){const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/(^|\W)_([^_\n]+)_(?=\W|$)/g,'$1<i>$2</i>').split('\n');let h='',inList=false;
+  for(const raw of lines){const l=raw.trim();if(/^[-*•]\s+/.test(l)){if(!inList){h+='<ul>';inList=true}h+='<li>'+l.replace(/^[-*•]\s+/,'')+'</li>';continue}
+    if(inList){h+='</ul>';inList=false}if(!l)continue;
+    if(/^<b>[^<]+<\/b>:?$/.test(l)||/^#{1,4}\s/.test(l))h+='<h4>'+l.replace(/^#{1,4}\s/,'').replace(/<\/?b>/g,'').replace(/:$/,'')+'</h4>';else h+='<p>'+l+'</p>'}
+  return h+(inList?'</ul>':'')}
+/* what the DM sees of the lore each turn: all of it while it is short, otherwise an index plus the latest chapters */
+function lorePrompt(){const L=S.lore;if(!L.length)return'';const all=L.map(x=>`## ${loreHead(x)}\n${loreFix(x.text)}`).join('\n\n');
+  if(all.length<=9000)return all;
+  const idx=L.slice(0,-2).map(x=>{const f=loreFix(x.text).replace(/^###.*$/gm,'').replace(/\s+/g,' ').trim();return`- ${loreHead(x)}: ${clip(f,160)}`}).join('\n');
+  return `Earlier chapters (call read_lore for the full text, or to search the lore for a name or place):\n${idx}\n\n`+L.slice(-2).map(x=>`## ${loreHead(x)}\n${clip(loreFix(x.text),4000)}`).join('\n\n')}
+function readLore(i){const L=S.lore;if(!L.length)return{result:'The Lore is empty: no session has been written up yet.'};
+  if(i.session){const x=L.find(y=>+y.n===+i.session);return x?{chapter:loreHead(x),text:loreFix(x.text),...(x.party?{party_at_end_of_session:x.party}:{})}:{error:'No such session. Chapters: '+L.map(loreHead).join('; ')}}
+  if(i.query){const terms=String(i.query).toLowerCase().split(/\W+/).filter(w=>w.length>2);
+    const sc=L.map(x=>{const t=(x.title+' '+x.text).toLowerCase();return{x,s:terms.reduce((a,w)=>a+(t.split(w).length-1),0)}}).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+    return sc.length?sc.map(o=>({chapter:loreHead(o.x),text:clip(loreFix(o.x.text),4000)})):{result:'Nothing in the Lore mentions that. Chapters: '+L.map(loreHead).join('; ')}}
+  return{chapters:L.map(loreHead)}}
+
+/* the DM drafts a chapter for the session that is ending */
+async function draftChapter(){const c=S.cur;if(!c||!sample){banner('The DM is not available to write the chapter here.',5000);return}
+  const ev=sessionEvents(c);const n=loreNext();LO={mode:'draft',n,busy:true,title:'',text:''};drawLore();
+  const lines=ev.map(e=>e.kind==='dm'?'DM: '+clip(dedupeReply(e.text),1800):e.kind==='roll'?(e.hidden?'':`(roll ${e.who} ${e.reason} = ${e.total})`):`${e.who||'Table'}: ${clip(e.text,800)}`).filter(Boolean);
+  const out=[];let used=0;for(let i=lines.length-1;i>=0;i--){used+=lines[i].length+1;if(used>60000)break;out.unshift(lines[i])}
+  const partial=out.length<lines.length||!S.log.length||S.log[0].ts>(c.sessionFrom||0);
+  const prev=S.lore[S.lore.length-1];
+  const prompt=`You are the chronicler of a Dungeons & Dragons campaign called "${c.title}". Write the Lore chapter for session ${n}: a lasting record of this session that the Dungeon Master will rely on in later sessions and that the player keeps.
+Write only what the party saw, did or learned. Never reveal the DM's secrets, secret rolls, or anything the characters have not discovered.
+Be concrete: names, places, numbers, items and who holds them. Past tense, under 700 words, in Markdown.
+Start with one line: a short, evocative chapter title (under 8 words), with no # and no quotation marks. Then a blank line, then these sections as ### headings, leaving out any that would be empty:
+### What happened (the events in order, short paragraphs)
+### People (one bullet each: **Name**: who they are, how they feel about the party, what they want or know)
+### Places (one bullet each: **Place**: what it is and what was found there)
+### Loot & rewards (items, gold and XP, and who holds them)
+### Decisions & consequences
+### Open threads (unfinished quests, promises, debts, mysteries, enemies still at large)
+
+THE PARTY: ${party().map(p=>`${p.name} (${p.race} ${clsLabel(p)} ${p.level})`).join(', ')||'unknown'}
+CURRENT LOCATION: ${c.location||'unknown'}
+QUESTS: active: ${(c.quests||[]).filter(q=>!q.done).map(questLine).join('; ')||'none'}. Completed: ${(c.quests||[]).filter(q=>q.done).map(q=>q.t).join('; ')||'none'}
+NPCS MET: ${(c.npcs||[]).map(x=>x.name+(x.note?' ('+x.note+')':'')).join('; ')||'none'}
+${prev?`PREVIOUS CHAPTER (for continuity; do not repeat it):\n## ${loreHead(prev)}\n${clip(loreFix(prev.text),3000)}\n`:''}${partial?`${prev?'SUMMARY OF THE EARLIER PART OF THIS SESSION (it covers events before this transcript begins)':'STORY SO FAR (a summary that also covers events before this transcript begins; all of it belongs in this first chapter)'}:\n${clip(c.summary,4000)||'(none)'}\n`:''}
+THIS SESSION'S TRANSCRIPT:
+${out.join('\n')||'(nothing was played)'}
+
+Return only the chapter.`;
+  try{const r=await sample(prompt,{modelTier:'default',cache:false});let t=String(r?.text||'').replace(/\r/g,'').trim();
+    const m=t.match(/^(.*)\n/);let title='';if(m&&!/^#{1,4}\s/.test(m[1])){title=m[1].replace(/^[#*_"'\s]+|[*_"'\s]+$/g,'').replace(/^(session\s+\d+\s*[:.\-–—]\s*)/i,'').slice(0,80);t=t.slice(m[0].length).trim()}
+    if(LO.mode==='draft'&&LO.n===n)Object.assign(LO,{busy:false,title,text:loreFix(t)})}
+  catch(e){if(LO.mode==='draft'&&LO.n===n)Object.assign(LO,{busy:false,err:e?.code==='rate_limited'?'The DM needs a short break (usage limit). Try again in a minute.':'The DM could not write the chapter: '+(e?.message||e?.code||e)})}
+  drawLore()}
+async function saveChapter(){const c=S.cur;const title=$('#loT').value.trim().slice(0,80),text=loreFix($('#loX').value);if(!text){banner('The chapter is empty.',3000);return}
+  if(LO.mode==='edit'){const x=S.lore.find(y=>y.id===LO.id);if(!x)return;Object.assign(x,{title,text,n:Math.max(0,parseInt($('#loN').value)||x.n),updatedAt:Date.now()});S.lore.sort((a,b)=>(a.n-b.n)||(a.createdAt-b.createdAt));await put(`campaigns/${c.id}/lore/${x.id}`,x)}
+  else{const ev=sessionEvents(c);const x={id:uid(),n:LO.n,title,text,party:partySnap(),from:c.sessionFrom||0,to:ev.length?ev[ev.length-1].ts:Date.now(),createdAt:Date.now(),updatedAt:Date.now()};
+    await put(`campaigns/${c.id}/lore/${x.id}`,x);S.lore.push(x);
+    const e=await addLog('system','',`Session ${x.n} ends. “${x.title||'Untitled'}” is added to the Lore.`);
+    /* the Lore is now the only record of that session: the summary restarts, and its log leaves the table and the DM's view (kept in storage and the save file as a backup) */
+    c.sessionFrom=e.ts;c.summary='';c.summarizedThrough=e.ts;await saveCamp(c);S.log=S.log.filter(y=>y.ts>=e.ts);renderLog()}
+  LO={mode:'list'};drawLore();renderLoreBtn()}
+async function downloadLore(){const c=S.cur;if(!S.lore.length)return;const txt=loreFile(c);const name=(c.title||'campaign').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-lore.md';
+  if(dl){try{await dl.save({filename:name,data:txt});banner('Lore saved as '+esc(name)+'.',4000);return}catch(e){if(e?.code==='declined')return}}
+  LO={mode:'copy',txt};drawLore()}
+async function importLore(file){const c=S.cur;if(!file||!c)return;let txt='';try{txt=(await file.text()).replace(/\r/g,'')}catch(e){banner('Could not read that file.',4000);return}
+  const parts=txt.split(/^##\s+/m);const pre=parts.shift().replace(/^#\s.*$/m,'').replace(/^_Exported from.*_$/m,'').trim();const got=[];
+  if(pre&&!parts.length)got.push({title:file.name.replace(/\.[^.]+$/,''),text:pre});else if(pre)got.push({title:'Earlier lore',text:pre});
+  for(const p of parts){const nl=p.indexOf('\n');const h=(nl<0?p:p.slice(0,nl)).trim(),body=nl<0?'':p.slice(nl+1).trim();const m=h.match(/^session\s+(\d+)\s*(?:[:.\-–—]\s*(.*))?$/i);const k=body.indexOf(SNAP_H);got.push({n:m?+m[1]:null,title:m?(m[2]||'').trim():h,text:k<0?body:body.slice(0,k).trim(),party:k<0?'':body.slice(k+SNAP_H.length).trim()})}
+  const ok=got.filter(g=>g.text);if(!ok.length){banner('No chapters found in that file.',4000);return}
+  const taken=new Set(S.lore.map(x=>+x.n));const keep=ok.every(g=>g.n&&!taken.has(g.n));let nx=loreNext();
+  for(const g of ok){const x={id:uid(),n:keep?g.n:nx++,title:g.title.slice(0,80),text:loreFix(g.text),...(g.party?{party:g.party}:{}),imported:true,createdAt:Date.now(),updatedAt:Date.now()};await put(`campaigns/${c.id}/lore/${x.id}`,x);S.lore.push(x)}
+  S.lore.sort((a,b)=>(a.n-b.n)||(a.createdAt-b.createdAt));banner(`Added ${ok.length} chapter${ok.length>1?'s':''} to the Lore.`,4000);LO={mode:'list'};drawLore();renderLoreBtn()}
+function renderLoreBtn(){const b=$('#loreBtn');if(b)b.textContent=S.lore.length?`Lore (${S.lore.length})`:'Lore';const r=$('#recapBtn');if(r)r.textContent=S.lore.length?'This session':'Story so far';const t=$('#rcTitle');if(t)t.textContent=S.lore.length?'This session so far':'The story so far'}
+function drawLore(){const c=S.cur,box=$('#loBody');if(!c||!box)return;
+  if(LO.mode==='draft'||LO.mode==='edit'){const x=LO.mode==='edit'?S.lore.find(y=>y.id===LO.id):null;
+    box.innerHTML=`<h3 id="loTitle" style="margin:0 44px 6px 0;font-size:24px">${LO.mode==='edit'?'Edit chapter':'Session '+LO.n+': the DM’s draft'}</h3>`+
+      (LO.busy?`<p class="mute">The DM is writing up this session…</p>`:LO.err?`<p style="color:var(--acc)">${esc(LO.err)}</p><div class="row"><button class="pri" data-lo="redraft">Try again</button><button class="ghost" data-lo="back">Back</button></div>`:
+      `<p class="small mute" style="margin:0 0 10px">${LO.mode==='edit'?'Changes are saved to the Lore, and the DM reads the new version from the next reply.':'Read it over and fix anything the DM got wrong or left out. Once you save, it becomes canon: the DM reads it in later sessions. A snapshot of each hero (level, skills, spells, gear, relationships) is added from the sheets when you save.'}</p>
+      <div class="g2" style="grid-template-columns:${x?'90px ':''}1fr">${x?`<div><label for="loN">Session</label><input id="loN" type="number" min="0" value="${+x.n||0}"></div>`:''}<div><label for="loT">Chapter title</label><input id="loT" value="${esc(x?x.title:LO.title)}"></div></div>
+      <label for="loX">Chapter</label><textarea id="loX" rows="18" style="font-size:15px;line-height:1.5;min-height:320px;font-family:ui-monospace,Menlo,Consolas,monospace">${esc(x?x.text:LO.text)}</textarea>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">${LO.mode==='draft'?'<button class="ghost" data-lo="redraft" title="Throw this draft away and have the DM write it again">Write it again</button>':''}<button class="ghost" data-lo="back">Cancel</button><button class="pri" data-lo="save">${LO.mode==='edit'?'Save changes':'Add to the Lore'}</button></div>`);
+    return}
+  if(LO.mode==='copy'){box.innerHTML=`<h3 id="loTitle" style="margin:0 44px 6px 0;font-size:24px">Copy the Lore</h3><p class="small mute">Downloads are not available here. Copy this text into a .md file instead.</p><textarea id="loCopy" readonly rows="16" style="font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:280px">${esc(LO.txt)}</textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="ghost" data-lo="back">Back</button><button class="pri" data-lo="copy">Copy to clipboard</button></div>`;return}
+  const ev=sessionEvents(c).length,L=S.lore;
+  box.innerHTML=`<h3 id="loTitle" style="margin:0 44px 4px 0;font-size:24px">Lore of ${esc(c.title)}</h3>
+    <p class="small mute" style="margin:0 0 10px">One chapter per session, written up by the DM and checked by you. The DM treats it as canon in later sessions.</p>
+    <div class="row" style="margin-bottom:12px"><button class="pri" data-lo="end" ${ev&&sample?'':'disabled'} title="${ev?'Have the DM write up everything since the last chapter':'Nothing has been played since the last chapter'}">End session ${loreNext()} &amp; write it up</button>
+    <button data-lo="dl" ${L.length?'':'disabled'}>Download .md</button><label class="ctl" for="loFile" style="margin:0;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;font-size:16px;color:var(--ink);background:var(--card2)">Import .md</label><input type="file" id="loFile" accept=".md,.markdown,.txt" class="hide"></div>
+    ${L.length?L.slice().reverse().map((x,i)=>`<details class="lorech" ${i===0?'open':''}><summary><b>${esc(loreHead(x))}</b>${x.imported?' <span class="small mute">imported</span>':''}</summary><div class="recap">${mdLite(loreFix(x.text))}</div>${x.party?`<details class="lorepty"><summary class="small">The party at the end of this session</summary><div class="recap" style="font-size:15px">${mdLite(x.party)}</div></details>`:''}
+      <div class="row" style="justify-content:flex-end"><button class="ghost" data-loedit="${esc(x.id)}">Edit</button><button class="ghost" data-lodel="${esc(x.id)}" style="color:var(--acc)">Delete</button></div></details>`).join('')
+      :'<p class="mute">The Lore is empty. When you stop playing, press “End session” and the DM will write up what happened for you to check.</p>'}`}
+function openLore(mode){LO={mode:'list'};drawLore();$('#loreModal').classList.remove('hide');$('#loClose').focus();if(mode==='end'&&sessionEvents(S.cur).length)draftChapter()}
+const closeLore=()=>{$('#loreModal').classList.add('hide');LO={mode:'list'}};
+$('#loreBtn').addEventListener('click',()=>openLore());
+$('#endSess').addEventListener('click',()=>{if(!S.cur)return;if(!sessionEvents(S.cur).length){banner('Nothing has been played since the last chapter of the Lore.',4000);openLore();return}openLore('end')});
+$('#loClose').addEventListener('click',closeLore);$('#loreModal').addEventListener('click',e=>{if(e.target.id==='loreModal')closeLore()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#loreModal').classList.contains('hide')&&!LO.busy)closeLore()});
+$('#loBody').addEventListener('change',e=>{if(e.target.id==='loFile'){importLore(e.target.files[0]);e.target.value=''}});
+$('#loBody').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.lo;
+  if(a==='end'||a==='redraft')return draftChapter();
+  if(a==='back'){LO={mode:'list'};return drawLore()}
+  if(a==='save'){t.disabled=true;try{await saveChapter()}catch(err){t.disabled=false;banner('Could not save the chapter: '+esc(err.message||err),6000)}return}
+  if(a==='dl')return downloadLore();
+  if(a==='copy'){try{await navigator.clipboard.writeText(LO.txt);banner('Copied.',2500)}catch(err){$('#loCopy').select();banner('Press Ctrl+C (or ⌘C) to copy.',4000)}return}
+  if(t.dataset.loedit){LO={mode:'edit',id:t.dataset.loedit};return drawLore()}
+  if(t.dataset.lodel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Click again to delete';return}
+    const id=t.dataset.lodel;S.lore=S.lore.filter(x=>x.id!==id);await del(`campaigns/${S.cur.id}/lore/${id}`);drawLore();renderLoreBtn()}});
+/* ================= SAVE FILE: carry heroes, campaigns, logs and Lore to another copy or version of the app ================= */
+async function getEvery(coll){try{const s=await db.collection(coll).get();return s.docs.map(d=>JSON.parse(JSON.stringify(d.data())))}catch(e){return getAll(coll)}}
+const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function exportSave(){if(!db)return banner('The database is not connected yet.',4000);const msg=$('#saveMsg');msg.textContent='Gathering your game…';
+  try{const chars=await getAll('characters'),camps=await getAll('campaigns'),portraits={};
+    for(const c of camps){c.log=await getEvery(`campaigns/${c.id}/log`);c.lore=await getEvery(`campaigns/${c.id}/lore`);const src=S.lib.find(l=>l.id===c.source);if(src)c.sourceTitle=src.title}
+    for(const h of chars)if(h.portrait&&!portraits[h.portrait]){try{const r=await fetch('/_blob/'+h.portrait);if(r.ok)portraits[h.portrait]=await blobToData(await r.blob())}catch(e){}}
+    const data={app:'the-dms-table-save',version:1,exportedAt:new Date().toISOString(),characters:chars,campaigns:camps,portraits};
+    const name=`dms-table-save-${new Date().toISOString().slice(0,10)}.json`;
+    if(!dl){msg.textContent='Downloads are not available in this view.';return}
+    await dl.save({filename:name,data:JSON.stringify(data)});msg.textContent=`Saved ${chars.length} hero${chars.length===1?'':'es'} and ${camps.length} campaign${camps.length===1?'':'s'} to ${name}.`}
+  catch(e){msg.textContent=e?.code==='declined'?'':'Could not export: '+(e?.message||e?.code||e)}}
+async function importSave(file){if(!file||!db)return;const msg=$('#saveMsg');let d;
+  try{d=JSON.parse(await file.text())}catch(e){msg.textContent='That is not a save file from this app.';return}
+  if(d?.app!=='the-dms-table-save'||!Array.isArray(d.characters)||!Array.isArray(d.campaigns)){msg.textContent='That is not a save file from this app.';return}
+  const nLog=d.campaigns.reduce((a,c)=>a+(c.log||[]).length,0);msg.textContent=`Loading ${d.characters.length} heroes, ${d.campaigns.length} campaigns and ${nLog} log entries…`;
+  const kept=[],warn=[];let nh=0,nc=0;const pmap={};
+  try{for(const h of d.characters){const cur=charById(h.id);if(cur&&(cur.updatedAt||0)>(h.updatedAt||0)){kept.push(h.name);continue}
+      if(h.portrait&&d.portraits?.[h.portrait]&&assets){if(!(h.portrait in pmap)){let ok=false;try{ok=(await fetch('/_blob/'+h.portrait,{method:'HEAD'})).ok}catch(e){}
+          if(ok)pmap[h.portrait]=h.portrait;else{try{const b=await(await fetch(d.portraits[h.portrait])).blob();pmap[h.portrait]=(await assets.upload(b)).id}catch(e){pmap[h.portrait]=null}}}
+        if(pmap[h.portrait])h.portrait=pmap[h.portrait];else delete h.portrait}
+      await put('characters/'+h.id,h);nh++}
+    for(const c0 of d.campaigns){const {log=[],lore=[],sourceTitle,...c}=c0;const cur=S.camps.find(x=>x.id===c.id);if(cur&&(cur.updatedAt||0)>(c.updatedAt||0)){kept.push(c.title);continue}
+      if(c.source&&c.source!=='custom'&&!S.lib.some(l=>l.id===c.source)){const m=sourceTitle&&S.lib.find(l=>l.title.toLowerCase()===sourceTitle.toLowerCase());
+        if(m)c.source=m.id;else warn.push(`“${c.title}” follows the adventure “${sourceTitle||'a library file'}”, which isn't in this copy's Library. Upload it, then choose it in the campaign's Settings.`)}
+      await put('campaigns/'+c.id,c);let i=0;for(const e of log){await put(`campaigns/${c.id}/log/${e.id}`,e);if(++i%50===0)msg.textContent=`Loading “${c.title}”: ${i}/${log.length} log entries…`}
+      for(const x of lore)await put(`campaigns/${c.id}/lore/${x.id}`,x);nc++}
+    const [ch,ca]=await Promise.all([getAll('characters'),getAll('campaigns')]);S.chars=ch.map(normalizeChar).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));S.chars.forEach(x=>watchChar(x.id));S.camps=ca;
+    renderCamps();try{renderRoster()}catch(e){}
+    msg.innerHTML=esc(`Loaded ${nh} hero${nh===1?'':'es'} and ${nc} campaign${nc===1?'':'s'}.`)+(kept.length?' '+esc(`Kept this copy's newer version of: ${kept.join(', ')}.`):'')+warn.map(w=>'<br>'+esc(w)).join('')}
+  catch(e){msg.textContent='The import stopped partway: '+(e?.message||e?.code||e)+'. Importing the same file again is safe.'}}
+$('#saveExp').addEventListener('click',exportSave);
+$('#saveImp').addEventListener('change',e=>{importSave(e.target.files[0]);e.target.value=''});
+
 
 /* ================= RESTS ================= */
 let RS=null;
@@ -1646,8 +1812,7 @@ Active quests: ${(c.quests||[]).filter(q=>!q.done).map(questLine).join('; ')||'n
 NPCs met: ${(c.npcs||[]).map(n=>n.name+(n.note?' — '+n.note:'')).join('; ')||'none yet'}
 DM journal (your private notes, most recent last): ${journalText(c,12,700)||'empty'}
 
-STORY SO FAR (summary of earlier sessions):
-${clip(c.summary,6000)||'(The adventure has not begun yet.)'}
+${S.lore.length?`CAMPAIGN LORE (the player-approved record of past sessions, one chapter each; treat it as canon and keep faith with it. This is session ${loreNext()}.)\n${lorePrompt()}\n\n`:''}${S.lore.length?`THIS SESSION SO FAR (summary of the earlier part of session ${loreNext()}; earlier sessions are in the Lore above):\n${clip(c.summary,6000)||'(The session has just begun.)'}`:`STORY SO FAR (summary of earlier events):\n${clip(c.summary,6000)||'(The adventure has not begun yet.)'}`}
 
 THE PARTY
 ${party().map(charLine).join('\n\n')}
@@ -1691,6 +1856,8 @@ const TOOLS=[
   execute:async i=>{await ensureIndex();const sc=i.scope||'rules';const hits=search(i.query,sc,3);return hits.length?hits.map(h=>({doc:h.title,doc_id:h.docId,page:h.p,text:h.text.slice(0,3500)})):{result:'No matching pages found. Try other words.'}}},
  {name:'read_pages',description:'Read specific pages of a library document by doc_id and page number (up to 3 pages).',inputSchema:{type:'object',properties:{doc_id:{type:'string'},from_page:{type:'integer'},to_page:{type:'integer'}},required:['doc_id','from_page']},
   execute:async i=>{await ensureIndex();const to=Math.min((i.to_page||i.from_page),i.from_page+2);const pg=S.index.pages.filter(p=>p.docId===i.doc_id&&p.p>=i.from_page&&p.p<=to);return pg.length?pg.map(p=>({page:p.p,text:p.text})):{result:'No such pages. Known docs: '+S.lib.filter(l=>l.status==='ready').map(l=>`${l.id} (${l.title}, ${l.pages} pages)`).join('; ')}}},
+ {name:'read_lore',description:'Read the campaign Lore: the player-approved chapters written after each past session. Give session to read one chapter in full, or query to search every chapter for a name, place, item or event. Use it before bringing back an NPC, place or thread from an earlier session that the prompt only lists by title.',inputSchema:{type:'object',properties:{session:{type:'integer',description:'Session number of the chapter to read'},query:{type:'string',description:'Words to search the Lore for'}}},
+  execute:async i=>readLore(i)},
  {name:'update_character',description:'Change a party member\'s sheet. Use for damage/healing to heroes (record each hit or heal ONCE: with this tool or with combat damage/heal, never both), conditions, items, gold, XP, spell slot use and death saves.',inputSchema:{type:'object',properties:{name:{type:'string'},hp_change:{type:'integer',description:'Negative for damage, positive for healing'},temp_hp:{type:'integer'},add_conditions:{type:'array',items:{type:'string'}},remove_conditions:{type:'array',items:{type:'string'}},add_items:{type:'array',items:{type:'string'}},remove_items:{type:'array',items:{type:'string'}},gold_change:{type:'number'},xp_change:{type:'integer'},spend_spell_slot:{type:'integer',description:'Slot level used'},pact:{type:'boolean',description:'True when a warlock spends a pact magic slot'},use_feature:{type:'string',description:'Name of a limited-use feature the hero just used, e.g. Second Wind'},exhaustion:{type:'integer',description:'New exhaustion level, 0 to 6'},death_save:{type:'string',enum:['success','failure','reset','stable']}},required:['name']},
   execute:async i=>{const c=findTarget(i.name);if(!c)return{error:'No party member named '+i.name+'. Party: '+party().map(x=>x.name).join(', ')};const d=derive(c);let note='';
    if(i.hp_change<0)note+=await hurtPc(c,-i.hp_change);
@@ -2302,7 +2469,7 @@ route();
 (async()=>{
   const use=n=>window.claude?.use?withTimeout(window.claude.use(n),70000).catch(()=>null):Promise.resolve(null);
   banner('Setting up the table…');
-  [db,sample,assets]=await Promise.all([use('db'),use('sample'),use('assets')]);use('tts').then(initVoice);
+  [db,sample,assets]=await Promise.all([use('db'),use('sample'),use('assets')]);use('tts').then(initVoice);use('downloads').then(d=>{dl=d});
   if(!db){banner('The game database is not available here. Open this app on claude.ai while signed in to save heroes and campaigns.');return}
   try{const [ch,ca,li]=await withTimeout(Promise.all([getAll('characters'),getAll('campaigns'),getAll('library')]),12000);S.chars=ch.map(normalizeChar).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));S.chars.forEach(x=>watchChar(x.id));S.camps=ca;S.lib=li.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
     $('#banner').classList.add('hide');}
