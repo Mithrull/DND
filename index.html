@@ -1626,19 +1626,27 @@ async function getEvery(coll){try{const s=await db.collection(coll).get();return
 const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function exportSave(){if(!db)return banner('The database is not connected yet.',4000);const msg=$('#saveMsg');msg.textContent='Gathering your game…';
   try{const chars=await getAll('characters'),camps=await getAll('campaigns'),portraits={};
-    for(const c of camps){c.log=await getEvery(`campaigns/${c.id}/log`);c.lore=await getEvery(`campaigns/${c.id}/lore`);const src=S.lib.find(l=>l.id===c.source);if(src)c.sourceTitle=src.title}
+    const logs={},lore={};for(const c of camps){msg.textContent=`Reading the log of ${c.title||'a campaign'}…`;logs[c.id]=await getEvery(`campaigns/${c.id}/log`);lore[c.id]=await getEvery(`campaigns/${c.id}/lore`)}
     /* library: its searchable text and map images travel; original PDFs stay behind (their text is already extracted) */
     const library=await getAll('library'),libchunks=await getEvery('libchunks');
     const pics=[...chars.map(h=>h.portrait),...library.filter(l=>l.kind==='map').map(l=>l.assetId)].filter(Boolean);
     let k=0;for(const id of pics)if(!portraits[id]){msg.textContent=`Packing pictures ${++k}/${pics.length}…`;try{const r=await fetch('/_blob/'+id);if(r.ok)portraits[id]=await blobToData(await r.blob())}catch(e){}}
-    const data={app:'the-dms-table-save',version:1,exportedAt:new Date().toISOString(),characters:chars,campaigns:camps,library,libchunks,portraits};
+    /* the same 'dmt-save' layout the main app writes, plus the Lore, so either version can read the other's file */
+    const files={};for(const [id,u] of Object.entries(portraits)){const m=String(u).match(/^data:([^;,]*)(?:;[^,]*)?,(.*)$/);if(m)files[id]={type:m[1]||'application/octet-stream',data:m[2]}}
+    const chunksBy={};for(const ch of libchunks)(chunksBy[ch.docId]=chunksBy[ch.docId]||[])[ch.n]=ch;
+    const data={app:"The DM's Table",format:'dmt-save',version:1,exportedAt:new Date().toISOString(),currentCampaign:S.cur?.id||null,
+      counts:{characters:chars.length,campaigns:camps.length,logEntries:Object.values(logs).reduce((a,l)=>a+l.length,0),library:library.length,files:Object.keys(files).length,loreChapters:Object.values(lore).reduce((a,l)=>a+l.length,0)},
+      characters:chars,campaigns:camps,logs,lore,library,libchunks:chunksBy,files};
     const name=`dms-table-save-${new Date().toISOString().slice(0,10)}.json`;
     if(!dl){msg.textContent='Downloads are not available in this view.';return}
     await dl.save({filename:name,data:JSON.stringify(data)});msg.textContent=`Saved ${chars.length} hero${chars.length===1?'':'es'}, ${camps.length} campaign${camps.length===1?'':'s'} and ${library.length} library item${library.length===1?'':'s'} to ${name}.`}
   catch(e){msg.textContent=e?.code==='declined'?'':'Could not export: '+(e?.message||e?.code||e)}}
 async function importSave(file){if(!file||!db)return;const msg=$('#saveMsg');let d;
   try{d=JSON.parse(await file.text())}catch(e){msg.textContent='That is not a save file from this app.';return}
-  if(d?.app!=='the-dms-table-save'||!Array.isArray(d.characters)||!Array.isArray(d.campaigns)){msg.textContent='That is not a save file from this app.';return}
+  if(d?.format==='dmt-save'&&Array.isArray(d.characters)&&Array.isArray(d.campaigns)){/* the main app's layout: logs, Lore and book text keyed by id, pictures as base64 */
+    d={characters:d.characters,campaigns:d.campaigns.map(c=>({...c,log:(d.logs||{})[c.id]||[],lore:(d.lore||{})[c.id]||[]})),library:d.library||[],
+      libchunks:Object.values(d.libchunks||{}).flat().filter(Boolean),portraits:Object.fromEntries(Object.entries(d.files||{}).map(([id,f])=>[id,`data:${f.type||'application/octet-stream'};base64,${f.data}`]))}}
+  else if(d?.app!=='the-dms-table-save'||!Array.isArray(d.characters)||!Array.isArray(d.campaigns)){msg.textContent='That is not a save file from this app.';return}
   const nLog=d.campaigns.reduce((a,c)=>a+(c.log||[]).length,0);msg.textContent=`Loading ${d.characters.length} heroes, ${d.campaigns.length} campaigns and ${nLog} log entries…`;
   const kept=[],warn=[];let nh=0,nc=0,nl=0;const pmap={};
   const have=async id=>{try{return(await fetch('/_blob/'+id,{method:'HEAD'})).ok}catch(e){return false}};
