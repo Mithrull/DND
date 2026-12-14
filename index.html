@@ -1573,8 +1573,24 @@ async function saveChapter(){const c=S.cur;const title=$('#loT').value.trim().sl
     await put(`campaigns/${c.id}/lore/${x.id}`,x);S.lore.push(x);
     const e=await addLog('system','',`Session ${x.n} ends. “${x.title||'Untitled'}” is added to the Lore.`);
     /* the Lore is now the only record of that session: the summary restarts, and its log leaves the table and the DM's view (kept in storage and the save file as a backup) */
-    c.sessionFrom=e.ts;c.summary='';c.summarizedThrough=e.ts;await saveCamp(c);S.log=S.log.filter(y=>y.ts>=e.ts);renderLog()}
+    c.sessionFrom=e.ts;c.summary='';c.summarizedThrough=e.ts;await saveCamp(c);S.log=S.log.filter(y=>y.ts>=e.ts);renderLog();condenseJournal(c,x)}
   LO={mode:'list'};drawLore();renderLoreBtn()}
+/* at the end of a session the DM's journal is boiled down to what still matters; the full notes are archived, hidden, with the chapter */
+async function condenseJournal(c,x){const old=[...(c.journal||[])];if(old.length<4||!sample?.json)return;
+  const prompt=`You keep the private notebook of the Dungeon Master of a D&D campaign called "${c.title}". Session ${x.n} has just ended, and the player-approved Lore chapter below now records what the party saw and did.
+Rewrite the DM's journal into a short list of notes the DM still needs in future sessions. KEEP, with every name, number and location: secrets and plot facts the party has not discovered; villains' and NPCs' plans, attitudes, grudges and debts; treasure, traps, areas and clues not yet found; promises, deals, deadlines and consequences still in play; lies the party has told or been told; anything a hero is hiding from the others; rulings and player preferences that should keep applying; the adventure's set-up decisions (such as scaling of monsters). DROP: round-by-round combat bookkeeping, hit points, spell slots and rest details already over, and events fully resolved and recorded in the Lore chapter. Never drop a secret or an unresolved thread; when unsure, keep it. Merge notes about the same thing. At most 25 notes, each one to three sentences.
+Return JSON: {"notes": ["...", "..."]}
+
+LORE CHAPTER (session ${x.n}):
+${clip(loreFix(x.text),5000)}
+
+DM JOURNAL (oldest first):
+${old.map((j,i)=>`${i+1}. ${clip(j,1500)}`).join('\n')}`;
+  try{const r=await sample.json(prompt,{modelTier:'default'});const notes=(Array.isArray(r?.notes)?r.notes:[]).map(n=>String(n||'').trim()).filter(Boolean).slice(0,30);
+    if(!notes.length||notes.join(' ').length<40)return;
+    await put(`campaigns/${c.id}/lore/${x.id}`,{...x,journalArchive:old});x.journalArchive=old;
+    c.journal=[...notes,...(c.journal||[]).slice(old.length)];c.journalCondensed={at:Date.now(),session:x.n,from:old.length,to:notes.length};await saveCamp(c)}
+  catch(e){/* the journal stays as it was */}}
 async function downloadLore(){const c=S.cur;if(!S.lore.length)return;const txt=loreFile(c);const name=(c.title||'campaign').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-lore.md';
   if(dl){try{await dl.save({filename:name,data:txt});banner('Lore saved as '+esc(name)+'.',4000);return}catch(e){if(e?.code==='declined')return}}
   LO={mode:'copy',txt};drawLore()}
@@ -1830,7 +1846,7 @@ Tone: ${c.tone||'classic fantasy'}. ${c.premise?'Premise / player wishes: '+c.pr
 Current location: ${c.location||'(not set yet)'}
 Active quests: ${(c.quests||[]).filter(q=>!q.done).map(questLine).join('; ')||'none'}. Completed: ${(c.quests||[]).filter(q=>q.done).map(q=>q.t).join('; ')||'none'}${(c.pnotes||[]).length?`\nThe player's own notes (their reminders and theories, not established facts; never edit them): ${c.pnotes.map(n=>n.text.replace(/\s+/g,' ')).join(' | ')}`:''}
 NPCs met: ${(c.npcs||[]).map(n=>n.name+(n.note?' — '+n.note:'')).join('; ')||'none yet'}
-DM journal (your private notes, most recent last): ${journalText(c,12,700)||'empty'}
+DM journal (your private notes${c.journalCondensed?`, condensed after session ${c.journalCondensed.session}`:''}, most recent last): ${journalText(c,c.journalCondensed?24:12,700)||'empty'}
 
 ${S.lore.length?`CAMPAIGN LORE (the player-approved record of past sessions, one chapter each; treat it as canon and keep faith with it. This is session ${loreNext()}.)\n${lorePrompt()}\n\n`:''}${S.lore.length?`THIS SESSION SO FAR (summary of the earlier part of session ${loreNext()}; earlier sessions are in the Lore above):\n${clip(c.summary,6000)||'(The session has just begun.)'}`:`STORY SO FAR (summary of earlier events):\n${clip(c.summary,6000)||'(The adventure has not begun yet.)'}`}
 
