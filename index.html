@@ -1623,6 +1623,8 @@ $('#loBody').addEventListener('click',async e=>{const t=e.target.closest('button
     const id=t.dataset.lodel;S.lore=S.lore.filter(x=>x.id!==id);await del(`campaigns/${S.cur.id}/lore/${id}`);drawLore();renderLoreBtn()}});
 /* ================= SAVE FILE: carry heroes, campaigns, logs and Lore to another copy or version of the app ================= */
 async function getEvery(coll){try{const s=await db.collection(coll).get();return s.docs.map(d=>JSON.parse(JSON.stringify(d.data())))}catch(e){return getAll(coll)}}
+/* decoded by hand: the page's security policy refuses fetch() of a data: URL */
+function dataToBlob(u){const m=String(u).match(/^data:([^;,]*)(;base64)?,(.*)$/s);if(!m)throw new Error('bad picture data');const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]||'application/octet-stream'})}
 const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function exportSave(){if(!db)return banner('The database is not connected yet.',4000);const msg=$('#saveMsg');msg.textContent='Gathering your game…';
   try{const chars=await getAll('characters'),camps=await getAll('campaigns'),portraits={};
@@ -1651,7 +1653,7 @@ async function importSave(file){if(!file||!db)return;const msg=$('#saveMsg');let
   const kept=[],warn=[];let nh=0,nc=0,nl=0;const pmap={};
   const have=async id=>{try{return(await fetch('/_blob/'+id,{method:'HEAD'})).ok}catch(e){return false}};
   /* a picture keeps its id if this copy already has it, otherwise it is uploaded again under a new one */
-  const pic=async id=>{if(!id)return null;if(id in pmap)return pmap[id];if(await have(id))return pmap[id]=id;const u=d.portraits?.[id];if(!u||!assets)return pmap[id]=null;try{const b=await(await fetch(u)).blob();return pmap[id]=(await assets.upload(b)).id}catch(e){return pmap[id]=null}};
+  const pic=async id=>{if(!id)return null;if(id in pmap)return pmap[id];if(await have(id))return pmap[id]=id;const u=d.portraits?.[id];if(!u||!assets)return pmap[id]=null;try{return pmap[id]=(await assets.upload(dataToBlob(u))).id}catch(e){return pmap[id]=null}};
   try{for(const m of d.library||[]){if(S.lib.some(l=>l.id===m.id))continue;msg.textContent=`Loading the library: ${m.title}…`;
       if(m.kind==='map'){const id=await pic(m.assetId);if(!id){warn.push(`The map image “${m.title}” could not be restored.`);continue}m.assetId=id}
       else if(m.assetId&&!(await have(m.assetId)))delete m.assetId;
