@@ -313,7 +313,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <section id="campForm" class="panel hide" style="margin-bottom:18px"></section>
   <div class="camps" id="camps"></div>
   <section class="panel" id="savePanel" style="margin-top:18px"><h3 style="margin:0 0 4px">Save file</h3>
-    <p class="small mute" style="margin:0 0 10px">Download your heroes and campaigns (with their logs, maps, quests, journal and Lore) as one file, to keep as a backup or load into another copy or a new version of the app. Library books are not included: upload them again in the other copy. Importing never overwrites a hero or campaign that is newer in this copy.</p>
+    <p class="small mute" style="margin:0 0 10px">Download your heroes and campaigns (with their logs, maps, quests, journal and Lore) as one file, to keep as a backup or load into another copy or a new version of the app. Your library comes along as searchable text and map images; the original PDF files stay behind. Importing never overwrites a hero or campaign that is newer in this copy.</p>
     <div class="row"><button id="saveExp">Export save file</button><label class="ctl" for="saveImp" style="margin:0;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;font-size:16px;color:var(--ink);background:var(--card2)">Import save file</label><input type="file" id="saveImp" accept=".json,application/json" class="hide"></div>
     <p class="small" id="saveMsg" aria-live="polite" style="margin:8px 0 0"></p></section>
 </div></main>
@@ -1627,21 +1627,31 @@ const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>
 async function exportSave(){if(!db)return banner('The database is not connected yet.',4000);const msg=$('#saveMsg');msg.textContent='Gathering your game…';
   try{const chars=await getAll('characters'),camps=await getAll('campaigns'),portraits={};
     for(const c of camps){c.log=await getEvery(`campaigns/${c.id}/log`);c.lore=await getEvery(`campaigns/${c.id}/lore`);const src=S.lib.find(l=>l.id===c.source);if(src)c.sourceTitle=src.title}
-    for(const h of chars)if(h.portrait&&!portraits[h.portrait]){try{const r=await fetch('/_blob/'+h.portrait);if(r.ok)portraits[h.portrait]=await blobToData(await r.blob())}catch(e){}}
-    const data={app:'the-dms-table-save',version:1,exportedAt:new Date().toISOString(),characters:chars,campaigns:camps,portraits};
+    /* library: its searchable text and map images travel; original PDFs stay behind (their text is already extracted) */
+    const library=await getAll('library'),libchunks=await getEvery('libchunks');
+    const pics=[...chars.map(h=>h.portrait),...library.filter(l=>l.kind==='map').map(l=>l.assetId)].filter(Boolean);
+    let k=0;for(const id of pics)if(!portraits[id]){msg.textContent=`Packing pictures ${++k}/${pics.length}…`;try{const r=await fetch('/_blob/'+id);if(r.ok)portraits[id]=await blobToData(await r.blob())}catch(e){}}
+    const data={app:'the-dms-table-save',version:1,exportedAt:new Date().toISOString(),characters:chars,campaigns:camps,library,libchunks,portraits};
     const name=`dms-table-save-${new Date().toISOString().slice(0,10)}.json`;
     if(!dl){msg.textContent='Downloads are not available in this view.';return}
-    await dl.save({filename:name,data:JSON.stringify(data)});msg.textContent=`Saved ${chars.length} hero${chars.length===1?'':'es'} and ${camps.length} campaign${camps.length===1?'':'s'} to ${name}.`}
+    await dl.save({filename:name,data:JSON.stringify(data)});msg.textContent=`Saved ${chars.length} hero${chars.length===1?'':'es'}, ${camps.length} campaign${camps.length===1?'':'s'} and ${library.length} library item${library.length===1?'':'s'} to ${name}.`}
   catch(e){msg.textContent=e?.code==='declined'?'':'Could not export: '+(e?.message||e?.code||e)}}
 async function importSave(file){if(!file||!db)return;const msg=$('#saveMsg');let d;
   try{d=JSON.parse(await file.text())}catch(e){msg.textContent='That is not a save file from this app.';return}
   if(d?.app!=='the-dms-table-save'||!Array.isArray(d.characters)||!Array.isArray(d.campaigns)){msg.textContent='That is not a save file from this app.';return}
   const nLog=d.campaigns.reduce((a,c)=>a+(c.log||[]).length,0);msg.textContent=`Loading ${d.characters.length} heroes, ${d.campaigns.length} campaigns and ${nLog} log entries…`;
-  const kept=[],warn=[];let nh=0,nc=0;const pmap={};
-  try{for(const h of d.characters){const cur=charById(h.id);if(cur&&(cur.updatedAt||0)>(h.updatedAt||0)){kept.push(h.name);continue}
-      if(h.portrait&&d.portraits?.[h.portrait]&&assets){if(!(h.portrait in pmap)){let ok=false;try{ok=(await fetch('/_blob/'+h.portrait,{method:'HEAD'})).ok}catch(e){}
-          if(ok)pmap[h.portrait]=h.portrait;else{try{const b=await(await fetch(d.portraits[h.portrait])).blob();pmap[h.portrait]=(await assets.upload(b)).id}catch(e){pmap[h.portrait]=null}}}
-        if(pmap[h.portrait])h.portrait=pmap[h.portrait];else delete h.portrait}
+  const kept=[],warn=[];let nh=0,nc=0,nl=0;const pmap={};
+  const have=async id=>{try{return(await fetch('/_blob/'+id,{method:'HEAD'})).ok}catch(e){return false}};
+  /* a picture keeps its id if this copy already has it, otherwise it is uploaded again under a new one */
+  const pic=async id=>{if(!id)return null;if(id in pmap)return pmap[id];if(await have(id))return pmap[id]=id;const u=d.portraits?.[id];if(!u||!assets)return pmap[id]=null;try{const b=await(await fetch(u)).blob();return pmap[id]=(await assets.upload(b)).id}catch(e){return pmap[id]=null}};
+  try{for(const m of d.library||[]){if(S.lib.some(l=>l.id===m.id))continue;msg.textContent=`Loading the library: ${m.title}…`;
+      if(m.kind==='map'){const id=await pic(m.assetId);if(!id){warn.push(`The map image “${m.title}” could not be restored.`);continue}m.assetId=id}
+      else if(m.assetId&&!(await have(m.assetId)))delete m.assetId;
+      for(const ch of(d.libchunks||[]).filter(c=>c.docId===m.id))await put(`libchunks/${m.id}__${ch.n}`,ch);
+      await put('library/'+m.id,m);nl++}
+    if(nl){S.lib=(await getAll('library')).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));S.index=null;try{renderLib()}catch(e){}}
+    for(const h of d.characters){const cur=charById(h.id);if(cur&&(cur.updatedAt||0)>(h.updatedAt||0)){kept.push(h.name);continue}
+      if(h.portrait){const id=await pic(h.portrait);if(id)h.portrait=id;else delete h.portrait}
       await put('characters/'+h.id,h);nh++}
     for(const c0 of d.campaigns){const {log=[],lore=[],sourceTitle,...c}=c0;const cur=S.camps.find(x=>x.id===c.id);if(cur&&(cur.updatedAt||0)>(c.updatedAt||0)){kept.push(c.title);continue}
       if(c.source&&c.source!=='custom'&&!S.lib.some(l=>l.id===c.source)){const m=sourceTitle&&S.lib.find(l=>l.title.toLowerCase()===sourceTitle.toLowerCase());
@@ -1650,7 +1660,7 @@ async function importSave(file){if(!file||!db)return;const msg=$('#saveMsg');let
       for(const x of lore)await put(`campaigns/${c.id}/lore/${x.id}`,x);nc++}
     const [ch,ca]=await Promise.all([getAll('characters'),getAll('campaigns')]);S.chars=ch.map(normalizeChar).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));S.chars.forEach(x=>watchChar(x.id));S.camps=ca;
     renderCamps();try{renderRoster()}catch(e){}
-    msg.innerHTML=esc(`Loaded ${nh} hero${nh===1?'':'es'} and ${nc} campaign${nc===1?'':'s'}.`)+(kept.length?' '+esc(`Kept this copy's newer version of: ${kept.join(', ')}.`):'')+warn.map(w=>'<br>'+esc(w)).join('')}
+    msg.innerHTML=esc(`Loaded ${nh} hero${nh===1?'':'es'}, ${nc} campaign${nc===1?'':'s'} and ${nl} library item${nl===1?'':'s'}.`)+(kept.length?' '+esc(`Kept this copy's newer version of: ${kept.join(', ')}.`):'')+warn.map(w=>'<br>'+esc(w)).join('')}
   catch(e){msg.textContent='The import stopped partway: '+(e?.message||e?.code||e)+'. Importing the same file again is safe.'}}
 $('#saveExp').addEventListener('click',exportSave);
 $('#saveImp').addEventListener('change',e=>{importSave(e.target.files[0]);e.target.value=''});
